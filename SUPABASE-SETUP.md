@@ -36,3 +36,23 @@ No primeiro login, se ainda não existir registro na nuvem, o app oferece copiar
 ## Limite importante
 
 Esta aplicação usa uma página HTML estática e um registro JSON por usuário no Supabase. RLS mantém cada registro isolado por conta. O repositório público contém o código do app, não os registros do banco.
+
+## Catálogo público e pedidos de orçamento
+
+O arquivo `catalogo.html` é uma página aberta, sem login para consumidores. Na área **Produtos** da oficina, use **Publicar** para escolher quais itens entram no catálogo; a tabela pública recebe somente nome, impressora e materiais/cores. Custos internos, margem e lucro permanecem em `app_data` e não são enviados à tabela pública. Para retirar um item, clique **Publicado**.
+
+### Preparar a tabela pública
+
+No SQL Editor do Supabase, execute `supabase-catalog-schema.sql`. As políticas deixam visitantes lerem somente itens publicados e permitem que a conta autenticada publique ou remova apenas os próprios produtos.
+
+### Configurar o e-mail dos pedidos
+
+O formulário chama a Edge Function `quote-request`; ela usa o Resend para encaminhar os pedidos a `beancamacedo@gmail.com`. Nome, telefone/WhatsApp, produto e quantidade são obrigatórios; o e-mail é opcional. O cliente pode digitar qualquer produto e anexar uma imagem JPG, PNG ou WebP de até 4 MB. A chave do Resend fica nos segredos da Edge Function, nunca no JavaScript público.
+
+1. No [Resend](https://resend.com/), adicione `gatoatomico.online` em **Domains**. Copie para o painel DNS do registrador do domínio os registros que o Resend mostrar e aguarde o status **Verified**. Consulte [Envio de e-mails do Supabase](https://supabase.com/docs/guides/functions/examples/send-emails).
+2. Crie uma API key no Resend. No Supabase, abra **Edge Functions → Secrets** e configure `RESEND_API_KEY`, `RESEND_FROM_EMAIL` (`Gato Atômico <orcamento@gatoatomico.online>`), `QUOTE_TO_EMAIL` (`beancamacedo@gmail.com`) e `SITE_ORIGINS` (`https://gato-atomico-impressao-3d.vercel.app`). Não coloque a chave do Resend no GitHub, neste repositório ou no navegador.
+3. Instale/abra o Supabase CLI e, na pasta do projeto, vincule o projeto com `supabase link --project-ref ltsthqnbngjhwmamtvup`.
+4. Publique a função com `supabase functions deploy quote-request`. A configuração `supabase/config.toml` libera chamadas sem login para consumidores; a função valida a origem do site, limita os campos e tem um campo honeypot contra bots simples.
+5. Publique as alterações estáticas pelo GitHub. O link **Catálogo público** abre `catalogo.html`; publique alguns produtos na área autenticada para preencher a página.
+
+O remetente definido em `RESEND_FROM_EMAIL` precisa pertencer a um domínio verificado no Resend. O endereço da loja recebe os pedidos; o e-mail informado pelo cliente é usado como endereço de resposta.

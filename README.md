@@ -1,6 +1,6 @@
 ﻿# Gato Atômico — Impressão 3D
 
-Painel estático para calcular custos de impressão 3D e acompanhar filamentos e produtos.
+Painel para calcular custos de impressão 3D e acompanhar filamentos e produtos. Pode funcionar localmente ou usar login e sincronização via Supabase.
 
 ## Abrir localmente
 
@@ -15,6 +15,6 @@ Abra `index.html` no navegador. O projeto não exige instalação nem etapa de b
 
 O Vercel hospeda o site; o GitHub mantém o código. Para instruções sobre a alternativa GitHub Pages, consulte o workflow em `.github/workflows/pages.yml`.
 
-## Dados e privacidade
+## Login e banco de dados
 
-O site não tem backend nem autenticação. Produtos, filamentos e configurações ficam no `localStorage` do navegador e não são sincronizados entre dispositivos. O logo do site está em `gato-atomico-logo-transparente.png`.
+Para ativar login por e-mail/senha e salvar dados na nuvem, siga [SUPABASE-SETUP.md](SUPABASE-SETUP.md) e execute [supabase-schema.sql](supabase-schema.sql). Sem configuração, o app continua funcionando no modo local usando `localStorage`. O logo do site está em `gato-atomico-logo-transparente.png`.

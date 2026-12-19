@@ -27,7 +27,7 @@ O arquivo contém somente valores públicos de cliente, por isso precisa acompan
 
 Em **Authentication → URL Configuration**, adicione o endereço do site publicado na Vercel em **Site URL** e **Redirect URLs**. Em **Authentication → Providers → Email**, habilite e-mail/senha. Para facilitar os primeiros testes, a confirmação de e-mail pode permanecer ativa; contas precisarão clicar no link recebido antes do login.
 
-Adicione `supabase-config.js` ao GitHub e envie os arquivos do projeto. O Vercel publicará o login no próximo deploy. Crie uma conta na tela do site, confirme o e-mail se solicitado e entre.
+Adicione `supabase-config.js` ao GitHub e envie os arquivos do projeto. O Vercel publicará o login no próximo deploy. Crie uma conta na tela do site informando nome, e-mail e senha; confirme o e-mail se solicitado e entre. O nome é salvo no perfil de autenticação do Supabase. No site, o usuário pode abrir **Perfil** para atualizar o nome; o avatar exibe as iniciais automaticamente e não pode ser personalizado.
 
 ## Dados que já estavam neste navegador
 

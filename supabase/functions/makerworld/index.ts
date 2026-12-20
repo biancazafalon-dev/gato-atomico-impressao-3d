@@ -2,8 +2,17 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 Deno.serve(async (req) => {
   const origin = req.headers.get("origin") || "";
-  const origins = (Deno.env.get("SITE_ORIGINS") || "").split(",").map(s => s.trim());
-  if (!origin || !origins.includes(origin)) return new Response(null, {status:403});
+  const origins = new Set((Deno.env.get("SITE_ORIGINS") || "").split(",").map(s => s.trim().replace(/\/$/, "")));
+  for (const [a,b] of [
+    ["https://gatoatomico.online","https://www.gatoatomico.online"],
+    ["http://localhost:8080","http://127.0.0.1:8080"]
+  ]) {
+    if (origins.has(a) || origins.has(b)) {
+      origins.add(a);
+      origins.add(b);
+    }
+  }
+  if (!origin || !origins.has(origin)) return new Response(null, {status:403});
   const headers = {
     "Access-Control-Allow-Origin": origin,
     "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
@@ -14,10 +23,11 @@ Deno.serve(async (req) => {
   const reply = (body: unknown, status=200) => Response.json(body, {headers,status});
   if (req.method !== "POST") return reply({},405);
   const token = req.headers.get("authorization")?.match(/^Bearer (.+)$/i)?.[1];
-  if (!token) return reply({},401);
+  if (!token) return reply({error:"Entre novamente na Oficina para importar."},401);
   const client = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!);
   const {data:{user}} = await client.auth.getUser(token);
-  if (!user?.email_confirmed_at) return reply({},401);
+  if (!user) return reply({error:"Sessão inválida ou expirada. Entre novamente na Oficina."},401);
+  if (!user.email_confirmed_at) return reply({error:"Confirme seu e-mail antes de importar."},403);
   const id = (await req.json().catch(()=>null))?.id;
   if (typeof id !== "string" || !/^\d{1,15}$/.test(id)) return reply({},400);
   const key = Deno.env.get("APISH_KEY");

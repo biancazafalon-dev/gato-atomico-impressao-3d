@@ -1,0 +1,60 @@
+.auth-card { position:relative }
+.auth-card .theme-switch { position:absolute; top:18px; right:18px }
+.topbar.wrap .top-link { margin-left:auto }
+body .topbar .theme-switch, body .auth-card .theme-switch {
+  display:grid; place-items:center; width:40px; height:40px; flex:none;
+  background:#321711; color:#ffcc00; border:1px solid #ffcc0066;
+  border-radius:12px; cursor:pointer; padding:0;
+}
+.topbar.wrap .theme-switch { margin-left:10px }
+.topbar .toolbar .theme-switch { align-self:center }
+@media(max-width:360px){
+  body .topbar .toolbar .icon-button { padding-inline:5px }
+  body .topbar .toolbar { gap:3px }
+}
+body .theme-switch:focus-visible { outline:2px solid #ff6b00; outline-offset:2px }
+@media(max-width:420px){
+  body .topbar.wrap { padding:0 3px }
+  body .topbar.wrap .top-link { font-size:11px; padding:6px }
+  .topbar.wrap .theme-switch { margin-left:5px }
+  body .topbar.wrap .brand { gap:3px; font-size:13px }
+}
+html[data-theme=dark] {
+  color-scheme:dark;
+  --paper:#0d0d0d; --panel:#171717; --ink:#f5f5f5; --muted:#a3a3a3;
+  --line:#383838; --orange:#ff6b00; --gold:#ffcc00; --lime:#ffcc00;
+  --edge:#e53900; --green:var(--ink); --brown:var(--ink); --shadow:none;
+  background:var(--paper);
+}
+html[data-theme=dark] body {
+  background:var(--paper); color:var(--ink);
+  & :is(.card,.product,.quote,.metric,.modal,.auth-card,.empty,.status,.filament-picker-menu,.filament-picker-option,.filament-picker-trigger,.topbar:not(.wrap)) {
+    background:var(--panel); color:var(--ink); border-color:var(--line);
+  }
+  & .topbar.wrap::before, & .topbar:not(.wrap) { background:#171717; border-color:var(--line); border-top-color:var(--edge) }
+  & .auth-screen { background:var(--paper) }
+  & :is(.auth-feature-panel,.hero,.maker-panel,.cost-card) {
+    color:var(--ink); background:linear-gradient(115deg,#171717 45%,#321c12); border:1px solid #63301e;
+  }
+  & :is(.maker-description,.hero p,.auth-feature-panel p,.auth-feature-panel li small,.auth-card p,.guide-link small,.printer-model small,.notice,.sub,.privacy,.footer,.profile-note,.subtitle-inline,.field small,.cost-line,.stock-filters label span,.filament-picker-stock,.product-meta,.cloud-status,.price-box label) { color:var(--muted) }
+  & :is(.topbar .brand,.topbar .nav button,.guide-link,.field label,.cost-line b,.empty-state strong,.auth-feature-panel li strong,.filament-picker-option,.modal h2) { color:var(--ink) }
+  & :is(.brand em,.eyebrow,.auth-feature-kicker,.section-title a,.guide-link strong span,.suggested-price,.printer-model strong,.icon-action,.cost-line.total,.cost-line.total b) { color:var(--gold) }
+  & :is(.field input,.field select,.field textarea,.stock-filters select,.price-box input,.price-box select,.price-box select option) { background:var(--paper); color:var(--ink); border-color:#505050 }
+  & :is(input,select,textarea):focus { border-color:var(--orange); outline-color:var(--orange) }
+  & :is(.btn,.hero .btn,.send,.product button,.top-link,.toolbar .icon-button) { background:#382519; color:var(--gold); border-color:transparent }
+  & .auth-feature-panel li>span { background:var(--gold); color:#0d0d0d }
+  & :is(.btn.secondary,.step,.pill,.metric-icon,.product-mark,.admin-tag,.profile-avatar,.topbar .nav button.active,.makerworld-import summary) { background:var(--gold); color:#0d0d0d }
+  & :is(.btn.ghost,.catalog-link,.close,.theme-switch,.chip,.toast) { color:var(--ink); background:#262626; border:1px solid #484848 }
+  & .topbar .theme-switch, & .auth-card .theme-switch { background:#262626; color:var(--gold); border-color:#555 }
+  & :is(.card-note,.setup-banner,.price-box) { background:#2a1c14; color:var(--ink); border-color:var(--edge) }
+  & :is(th,td,.activity-item,.cost-line,.workshop-guide li+li,.calc-group,.footer) { border-color:var(--line) }
+  & th { color:var(--muted); background:var(--panel) }
+  & :is(.guide-link,.filament-picker-option,.nav button,.icon-action,.catalog-link):is(:hover,:focus-visible) { background:#382519; color:var(--gold) }
+  & :is(.btn:not(.secondary,.ghost),.top-link,.toolbar .icon-button,.product button,.send):hover { background:#503422; color:var(--gold) }
+  & .makerworld-import summary:hover { background:var(--gold); color:#0d0d0d }
+  & .workshop-guide summary::after { border-color:currentColor }
+  & .makerworld-import { border-color:var(--gold) }
+  & :is(.auth-error,.message.error,.pill.low) { color:#ff9775 }
+  & .pill.low { background:#421b13 }
+  & .message.success { color:#9cdda9 }
+}

@@ -64,6 +64,8 @@
   @media(max-width:390px){.main{padding-left:10px;padding-right:10px}.topbar{padding-left:10px;padding-right:10px}.hero h2{font-size:24px}.hero-logo{width:112px;height:112px}.metric{padding:10px}.metric-value{font-size:18px}.auth-card{padding:17px}}
   .calc-settings-note{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin:0 0 17px;padding:16px 18px;border-left:4px solid #e5ac12;font-size:13px;color:var(--green)}
   .calc-settings-note p{flex:1 1 420px;margin:0}
+  #mwRows .field{min-width:0}
+  #mwRows .filament-picker-option span:nth-child(2){overflow-wrap:anywhere}
   .workshop-guide{margin-top:18px}
   .workshop-guide summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:15px 20px;font-size:17px;font-weight:750;letter-spacing:-.035em;list-style:none}
   .workshop-guide summary::-webkit-details-marker{display:none}
@@ -141,8 +143,30 @@
           Se usar embalagens, preencha também o <strong>preço do pacote</strong> e a <strong>quantidade de unidades por pacote</strong> para incluir esse custo por peça.</p>
         <button class="btn" type="button" id="calcSettingsBtn" aria-haspopup="dialog">⚙ Abrir configurações</button>
       </aside>
+      <details class="card workshop-guide" style="margin:0 0 17px">
+        <summary>Importar pelo MakerWorld</summary>
+        <form id="mwForm" class="card-pad">
+          <div class="field"><label for="mwUrl">Link do projeto</label>
+            <input id="mwUrl" type="url" required placeholder="https://makerworld.com/pt/models/…">
+          </div>
+          <button class="btn" type="submit" id="mwSearch" style="margin-top:10px">Buscar projeto</button>
+          <p role="status" id="mwStatus"></p>
+          <div id="mwPreview" hidden>
+            <div class="field"><label for="mwProfile">Perfil de impressão</label><select id="mwProfile"></select></div>
+            <p id="mwInfo"></p>
+            <div class="form-grid" id="mwRows"></div>
+            <p>Ao aplicar, você substitui o nome, o tempo e os filamentos. O cálculo volta a uma cópia e ao preço sugerido. Confira quantas peças o perfil produz e ajuste a quantidade antes de salvar.</p>
+            <button class="btn" id="mwApply" type="button">Aplicar na calculadora</button>
+          </div>
+        </form>
+      </details>
       <div class="calc-layout">
         <div class="card calc-card">
+          <div class="calc-group field">
+            <label for="calcCopies">Cópias da mesma peça na impressão</label>
+            <input id="calcCopies" type="number" min="1" step="1" required value="1" inputmode="numeric" aria-describedby="copiesHint">
+            <small id="copiesHint">Para 20 chaveiros na mesma placa, digite 20. Informe os gramas por cor, o tempo de impressão e a mão de obra da placa inteira. A embalagem é por peça.</small>
+          </div>
           <div class="calc-group"><div class="calc-group-title"><span class="step">01</span> Identificação da peça</div><div class="form-grid"><div class="field full"><label for="calcName">Nome do produto</label><input id="calcName" placeholder="Ex.: Vaso orgânico pequeno"></div><div class="field full"><label>Filamentos e cores</label><div id="filamentRows" class="filament-rows"></div><button type="button" class="btn secondary small" id="addFilamentRow">＋ Adicionar cor</button><small>Adicione uma linha para cada cor e informe quantos gramas de cada filamento serão usados.</small></div></div></div><div class="calc-group"><div class="calc-group-title"><span class="step">02</span> Máquina e energia</div><div class="form-grid"><div class="field"><label for="calcHours">Tempo de impressão · horas</label><div class="input-affix"><input id="calcHours" type="number" min="0" step="1" value="2"><span>horas</span></div></div><div class="field"><label for="calcMinutes">Minutos</label><div class="input-affix"><input id="calcMinutes" type="number" min="0" max="59" step="1" value="0"><span>min</span></div></div><div class="field full"><label for="calcPrinter">Impressora</label><select id="calcPrinter">
               <optgroup label="Anycubic">
                 <option value="Anycubic Kobra 3 Max" data-price="4949.10">Anycubic Kobra 3 Max · R$ 4.949,10</option>
@@ -235,10 +259,10 @@
                 <option value="WonderMaker ZR Ultra S" data-price="11327.40">WonderMaker ZR Ultra S · R$ 11.327,40</option>
               </optgroup>
             </select><small>Vida útil estimada: 10.000 horas</small></div><div class="field"><label>Potência média considerada</label><div class="input-affix"><input id="readWatts" disabled><span>watts</span></div></div></div><div class="card-note"><strong>Potência considerada</strong>: <strong>150 W</strong> · tarifa fixa de São Paulo: <strong>R$ 1,27/kWh</strong>. O custo de energia é calculado automaticamente pelo tempo de impressão.</div></div>
-          <div class="calc-group"><div class="calc-group-title"><span class="step">03</span> Mão de obra e embalagem</div><div class="form-grid"><div class="field"><label for="calcLabor">Preparação e acabamento</label><div class="input-affix"><input id="calcLabor" type="number" min="0" step="1" value="10"><span>minutos</span></div></div><div class="field"><label for="calcPackCount">Embalagens por produto</label><div class="input-affix"><input id="calcPackCount" type="number" min="0" step="1" value="1"><span>unidades</span></div></div></div></div>
+          <div class="calc-group"><div class="calc-group-title"><span class="step">03</span> Mão de obra e embalagem</div><div class="form-grid"><div class="field"><label for="calcLabor">Preparação e acabamento do lote</label><div class="input-affix"><input id="calcLabor" type="number" min="0" step="1" value="10"><span>minutos</span></div></div><div class="field"><label for="calcPackCount">Embalagens por produto</label><div class="input-affix"><input id="calcPackCount" type="number" min="0" step="1" value="1"><span>unidades</span></div></div></div></div>
           <div class="field"><label for="calcMargin">Margem de lucro sobre o custo</label><select id="calcMargin"><option value="100">100% — dobrar o custo</option><option value="200">200% — triplicar o custo</option><option value="350">350% — 4,5× o custo</option><option value="900">900% — 10× o custo</option><option value="custom">Personalizada</option></select><div class="input-affix hidden" id="customMarginWrap"><input id="customMargin" type="number" min="0" step="1" placeholder="Informe o percentual"><span>%</span></div><small>Preço sugerido = custo total + percentual de lucro selecionado.</small></div>
         </div>
-        <aside class="card cost-card"><h3>Resumo do custo</h3><div class="sub">Estimativa para uma unidade</div><div id="costBreakdown"></div><div class="price-box"><label>PREÇO SUGERIDO</label><div class="suggested-price" id="suggestedPrice">R$ 0,00</div><label for="salePrice">Preço de venda escolhido</label><input id="salePrice" type="number" min="0" step="0.01" placeholder="Opcional — use seu preço"></div><button class="btn save-product" id="saveProduct">Salvar produto</button><div class="notice">A calculadora estima custos a partir dos dados que você informar. Confirme as tarifas e custos reais da sua operação.</div></aside>
+        <aside class="card cost-card"><h3>Resumo do custo</h3><div class="sub"><span id="batchSummary">Estimativa para uma unidade</span></div><div id="costBreakdown"></div><div class="price-box"><label>PREÇO SUGERIDO POR PEÇA</label><div class="suggested-price" id="suggestedPrice">R$ 0,00</div><label for="salePrice">Preço de venda por peça</label><input id="salePrice" type="number" min="0" step="0.01" placeholder="Opcional — use seu preço"><p id="batchSale" hidden></p></div><button class="btn save-product" id="saveProduct">Salvar produto</button><div class="notice">A calculadora estima custos a partir dos dados que você informar. Confirme as tarifas e custos reais da sua operação.</div></aside>
       </div>
     </section>
     <section id="view-products" class="view">
@@ -280,17 +304,52 @@
   function renderHomeStock(){const el=$('homeStock');if(!el)return;if(!data.filaments.length){el.innerHTML='<div class="empty-state"><strong>Nenhum filamento cadastrado</strong>Adicione seus materiais para acompanhar o estoque e calcular os custos.</div>';return}el.innerHTML=`<table><thead><tr><th>Filamento</th><th>Disponível</th><th>Custo/kg</th><th></th></tr></thead><tbody>${data.filaments.slice(0,5).map(f=>`<tr><td><span class="filament-name"><i class="swatch" style="background:${esc(f.color)}"></i>${esc(f.name)}</span></td><td>${num(f.stock).toLocaleString('pt-BR')} g ${num(f.stock)<=num(f.alert)?'<span class="pill low">Baixo</span>':''}</td><td>${money(num(f.price)/Math.max(num(f.weight),1)*1000)}</td><td><button class="icon-action" data-edit-filament="${esc(f.id)}" title="Editar">⋯</button></td></tr>`).join('')}</tbody></table>`}
   function renderHomeProducts(){const el=$('homeProducts');if(!el)return;const list=[...data.products].sort((a,b)=>b.createdAt-a.createdAt).slice(0,4);el.innerHTML=list.length?list.map(p=>`<div class="activity-item"><div><strong>${esc(p.name)}</strong><small>${new Date(p.createdAt).toLocaleDateString('pt-BR')} · Custo ${money(p.cost)}</small></div><span class="activity-price">${money(p.price)}</span></div>`).join(''):'<div class="empty-state"><strong>Sem produtos por enquanto</strong>Use a calculadora para salvar sua primeira impressão.</div>'}
   function renderStock(){const el=$('stockTable');if(!el)return;const grouped=$('stockGroupByBrand')?.value==='yes';const order=$('stockSortCost')?.value||'default';const filaments=[...data.filaments];filaments.sort((a,b)=>{if(grouped){const brandOrder=String(a.brand||'').trim().localeCompare(String(b.brand||'').trim(),'pt-BR',{sensitivity:'base'});if(brandOrder)return brandOrder}if(order==='asc')return num(a.price)-num(b.price);if(order==='desc')return num(b.price)-num(a.price);return 0});el.innerHTML=filaments.length?`<table><thead><tr><th>Material</th><th>Marca</th><th>Estoque</th><th>Custo do rolo</th><th>Custo/kg</th><th>Preço/g</th><th></th></tr></thead><tbody>${filaments.map(f=>`<tr><td><span class="filament-name"><i class="swatch" style="background:${esc(f.color)}"></i>${esc(f.name)}</span></td><td>${esc(f.brand||'—')}</td><td>${num(f.stock).toLocaleString('pt-BR')} g ${num(f.stock)<=num(f.alert)?'<span class="pill low">Estoque baixo</span>':''}</td><td>${money(f.price)}</td><td>${money(num(f.price)/Math.max(num(f.weight),1)*1000)}</td><td>${money(num(f.price)/Math.max(num(f.weight),1))}</td><td><div class="actions"><button class="icon-action" data-edit-filament="${esc(f.id)}" title="Editar">✎</button><button class="icon-action" data-delete-filament="${esc(f.id)}" title="Excluir">×</button></div></td></tr>`).join('')}</tbody></table>`:'<div class="empty-state"><strong>Seu estoque começa aqui</strong>Cadastre um filamento para ver custo por grama e quantidade disponível.</div>';const box=$('stockMetrics');if(box){const total=data.filaments.reduce((a,f)=>a+num(f.stock),0);box.innerHTML=[['Rolos / tipos',data.filaments.length],['Peso total',`${(total/1000).toLocaleString('pt-BR',{maximumFractionDigits:2})} kg`],['Abaixo do mínimo',data.filaments.filter(f=>num(f.stock)<=num(f.alert)).length]].map((x,i)=>`<div class="metric"><div class="metric-top">${x[0]}<span class="metric-icon">${['◉','◌','!'][i]}</span></div><div class="metric-value">${x[1]}</div><div class="metric-note">No estoque cadastrado</div></div>`).join('')}}
-  function renderProducts(){const el=$('productsTable');if(!el)return;const rows=[...data.products].sort((a,b)=>b.createdAt-a.createdAt).map(p=>{const published=publishedProductIds.has(p.id);return `<tr><td><span class="product-name">${esc(p.name)}</span></td><td>${esc(p.filamentName||'-')}</td><td>${esc(p.printer||'-')}</td><td>${money(p.filamentCost)}</td><td>${money(num(p.energyCost)+num(p.machineCost))}</td><td><b>${money(p.cost)}</b></td><td>${num(p.margin)}%</td><td><b>${money(p.price)}</b></td><td>${new Date(p.createdAt).toLocaleDateString('pt-BR')}</td><td><button type="button" class="btn secondary small" data-toggle-catalog="${esc(p.id)}" ${supabaseClient&&currentUser?'':'disabled'}>${published?'Publicado':'Publicar'}</button> <button type="button" class="btn secondary small" data-catalog-photo="${esc(p.id)}" ${supabaseClient&&currentUser&&published?'':'disabled'}>${publishedProductImages.has(p.id)?'Trocar foto':'Adicionar foto'}</button> <button class="icon-action" data-delete-product="${esc(p.id)}" title="Excluir">×</button></td></tr>`}).join('');el.innerHTML=rows?`<table><thead><tr><th>Produto</th><th>Filamentos / cores</th><th>Impressora</th><th>Custo material</th><th>Energia + máquina</th><th>Custo total</th><th>Lucro sobre custo</th><th>Preço</th><th>Data</th><th>Catálogo público</th></tr></thead><tbody>${rows}</tbody></table>`:'<div class="empty-state"><strong>Nenhum produto salvo</strong>Calcule uma impressão e salve o resultado para criar seu catálogo.</div>'}    function refreshFilamentSelect(){const box=$('filamentRows');if(!box)return;const rows=[...box.querySelectorAll('.filament-entry')].map(row=>({id:row.querySelector('.calc-filament').value,grams:row.querySelector('.calc-filament-grams').value}));if(!rows.length)rows.push({id:'',grams:'50'});box.innerHTML=rows.map(row=>{const selected=data.filaments.find(f=>f.id===row.id);const swatch=f=>f.color||'#ffffff';return `<div class="filament-entry"><div class="filament-picker"><select class="calc-filament" aria-label="Filamento e cor" hidden><option value="">Selecione um filamento</option>${data.filaments.map(f=>`<option value="${esc(f.id)}" ${f.id===row.id?'selected':''}>${esc(f.name)} · ${num(f.stock).toLocaleString('pt-BR')} g</option>`).join('')}</select><button type="button" class="filament-picker-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="calc-color-dot" style="background:${esc(selected?swatch(selected):'transparent')}"></span><span class="filament-picker-label">${esc(selected?selected.name:'Selecione um filamento')}</span><span class="filament-picker-arrow" aria-hidden="true">⌄</span></button><div class="filament-picker-menu" role="listbox" hidden><button type="button" class="filament-picker-option" data-filament-choice=""><span class="calc-color-dot" style="background:transparent"></span><span>Selecione um filamento</span></button>${data.filaments.map(f=>`<button type="button" class="filament-picker-option" data-filament-choice="${esc(f.id)}" role="option" aria-selected="${f.id===row.id}"><span class="calc-color-dot" style="background:${esc(swatch(f))}"></span><span>${esc(f.name)}</span><span class="filament-picker-stock">${num(f.stock).toLocaleString('pt-BR')} g</span></button>`).join('')}</div></div><div class="input-affix"><input class="calc-filament-grams" type="number" min="0" step="0.1" value="${esc(row.grams)}" aria-label="Gramas desta cor"><span>gramas</span></div><button type="button" class="icon-action remove-filament-row" aria-label="Remover cor" title="Remover cor">×</button></div>`}).join('')}function calc(){const s=data.settings;const filaments=[...document.querySelectorAll('.filament-entry')].map(row=>{const f=data.filaments.find(x=>x.id===row.querySelector('.calc-filament').value);const grams=num(row.querySelector('.calc-filament-grams').value);return f?{f,grams,cost:grams*num(f.price)/Math.max(num(f.weight),1)}:null}).filter(Boolean);const f=filaments[0]?.f||null;const grams=filaments.reduce((sum,item)=>sum+item.grams,0);const film=filaments.reduce((sum,item)=>sum+item.cost,0);const hours=num($('calcHours').value)+num($('calcMinutes').value)/60;const laborMins=num($('calcLabor').value);const packs=num($('calcPackCount').value);const pct=$('calcMargin').value==='custom'?num($('customMargin').value):num($('calcMargin').value);const energy=hours*num(s.watts)/1000*num(s.tariff);const option=$('calcPrinter').selectedOptions[0];const printer={name:option.value,price:Number(option.dataset.price)};const machine=hours*printer.price/10000;const labor=laborMins/60*num(s.laborRate);const pack=packs*(s.packQty?num(s.packPrice)/num(s.packQty):0);const total=film+energy+machine+labor+pack;const suggested=total*(1+pct/100);return{f,filaments,grams,hours,laborMins,packs,pct,film,energy,machine,printer,labor,pack,total,suggested,tariff:s.tariff}}
-  function refreshCalc(){const c=calc();$('readWatts').value=num(data.settings.watts)||'';$('customMarginWrap').classList.toggle('hidden',$('calcMargin').value!=='custom');$('suggestedPrice').textContent=money(c.suggested);const lines=c.filaments.map(item=>[`${esc(item.f.name)} (${item.grams} g)`,item.cost]).concat([['Energia',c.energy],[`Desgaste · ${c.printer.name}`,c.machine],['Mão de obra',c.labor],['Embalagem',c.pack]]);$('costBreakdown').innerHTML=lines.map(x=>`<div class="cost-line"><span>${x[0]}</span><b>${money(x[1])}</b></div>`).join('')+`<div class="cost-line total"><span>Custo total</span><b>${money(c.total)}</b></div><div class="cost-line"><span>Lucro (${c.pct}%)</span><b>${money(c.suggested-c.total)}</b></div>`;if(!$('salePrice').dataset.touched)$('salePrice').value=c.suggested?c.suggested.toFixed(2):''}
+  function filamentPicker(row,fromMakerWorld=false){
+    const placeholder=fromMakerWorld?'Escolha o rolo do estoque':'Selecione um filamento';
+    const displayName=f=>fromMakerWorld?[f.name,f.brand].filter(Boolean).join(' · '):f.name;
+    const selected=data.filaments.find(f=>f.id===row.id);const swatch=f=>f.color||'#ffffff';return `<div class="filament-picker"><select class="calc-filament" aria-label="Filamento e cor" hidden><option value="">${esc(placeholder)}</option>${data.filaments.map(f=>`<option value="${esc(f.id)}" ${f.id===row.id?'selected':''}>${esc(displayName(f))} · ${num(f.stock).toLocaleString('pt-BR')} g</option>`).join('')}</select><button type="button" class="filament-picker-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="calc-color-dot" style="background:${esc(selected?swatch(selected):'transparent')}"></span><span class="filament-picker-label">${esc(selected?displayName(selected):placeholder)}</span><span class="filament-picker-arrow" aria-hidden="true">⌄</span></button><div class="filament-picker-menu" role="listbox" hidden><button type="button" class="filament-picker-option" data-filament-choice=""><span class="calc-color-dot" style="background:transparent"></span><span>${esc(placeholder)}</span></button>${data.filaments.map(f=>`<button type="button" class="filament-picker-option" data-filament-choice="${esc(f.id)}" role="option" aria-selected="${f.id===row.id}"><span class="calc-color-dot" style="background:${esc(swatch(f))}"></span><span>${esc(displayName(f))}</span><span class="filament-picker-stock">${num(f.stock).toLocaleString('pt-BR')} g</span></button>`).join('')}</div></div>`;
+  }
+  function renderProducts(){const el=$('productsTable');if(!el)return;const rows=[...data.products].sort((a,b)=>b.createdAt-a.createdAt).map(p=>{const published=publishedProductIds.has(p.id);return `<tr><td><span class="product-name">${esc(p.name)}</span>${p.copies>1?`<br><small>Lote de ${p.copies} · valores por peça</small>`:''}</td><td>${esc(p.filamentName||'-')}</td><td>${esc(p.printer||'-')}</td><td>${money(p.filamentCost)}</td><td>${money(num(p.energyCost)+num(p.machineCost))}</td><td><b>${money(p.cost)}</b></td><td>${num(p.margin)}%</td><td><b>${money(p.price)}</b></td><td>${new Date(p.createdAt).toLocaleDateString('pt-BR')}</td><td><button type="button" class="btn secondary small" data-toggle-catalog="${esc(p.id)}" ${supabaseClient&&currentUser?'':'disabled'}>${published?'Publicado':'Publicar'}</button> <button type="button" class="btn secondary small" data-catalog-photo="${esc(p.id)}" ${supabaseClient&&currentUser&&published?'':'disabled'}>${publishedProductImages.has(p.id)?'Trocar foto':'Adicionar foto'}</button> <button class="icon-action" data-delete-product="${esc(p.id)}" title="Excluir">×</button></td></tr>`}).join('');el.innerHTML=rows?`<table><thead><tr><th>Produto</th><th>Filamentos / cores</th><th>Impressora</th><th>Custo material</th><th>Energia + máquina</th><th>Custo total</th><th>Lucro sobre custo</th><th>Preço</th><th>Data</th><th>Catálogo público</th></tr></thead><tbody>${rows}</tbody></table>`:'<div class="empty-state"><strong>Nenhum produto salvo</strong>Calcule uma impressão e salve o resultado para criar seu catálogo.</div>'}    function refreshFilamentSelect(){const box=$('filamentRows');if(!box)return;const rows=[...box.querySelectorAll('.filament-entry')].map(row=>({id:row.querySelector('.calc-filament').value,grams:row.querySelector('.calc-filament-grams').value}));if(!rows.length)rows.push({id:'',grams:'50'});box.innerHTML=rows.map(row=>{return `<div class="filament-entry">${filamentPicker(row)}<div class="input-affix"><input class="calc-filament-grams" type="number" min="0" step="0.1" value="${esc(row.grams)}" aria-label="Gramas desta cor"><span>gramas</span></div><button type="button" class="icon-action remove-filament-row" aria-label="Remover cor" title="Remover cor">×</button></div>`}).join('')}function calc(){const s=data.settings;const filaments=[...document.querySelectorAll('.filament-entry')].map(row=>{const f=data.filaments.find(x=>x.id===row.querySelector('.calc-filament').value);const grams=num(row.querySelector('.calc-filament-grams').value);return f?{f,grams,cost:grams*num(f.price)/Math.max(num(f.weight),1)}:null}).filter(Boolean);const f=filaments[0]?.f||null;const grams=filaments.reduce((sum,item)=>sum+item.grams,0);const film=filaments.reduce((sum,item)=>sum+item.cost,0);const hours=num($('calcHours').value)+num($('calcMinutes').value)/60;const laborMins=num($('calcLabor').value);const packs=num($('calcPackCount').value);const pct=$('calcMargin').value==='custom'?num($('customMargin').value):num($('calcMargin').value);const energy=hours*num(s.watts)/1000*num(s.tariff);const option=$('calcPrinter').selectedOptions[0];const printer={name:option.value,price:Number(option.dataset.price)};const machine=hours*printer.price/10000;const labor=laborMins/60*num(s.laborRate);const copies=$('calcCopies').validity.valid ? $('calcCopies').valueAsNumber : 1;const pack=copies*packs*(s.packQty?num(s.packPrice)/num(s.packQty):0);const total=film+energy+machine+labor+pack;const unitCost=total/copies;const suggested=unitCost*(1+pct/100);return{copies,unitCost,f,filaments,grams,hours,laborMins,packs,pct,film,energy,machine,printer,labor,pack,total,suggested,tariff:s.tariff}}
+  function unitPrice(c){
+    return num($('salePrice').value)||Number(c.suggested.toFixed(2));
+  }
+  function updateBatchSale(c){
+    $('batchSale').hidden=c.copies===1;
+    $('batchSale').textContent='Venda de '+c.copies+' peças · '+money(unitPrice(c)*c.copies);
+  }
+  $('salePrice').addEventListener('input',()=>{
+    $('salePrice').dataset.touched=$('salePrice').value?'yes':'';
+    updateBatchSale(calc());
+  });
+  $('calcCopies').addEventListener('input',refreshCalc);
+  function refreshCalc(){const c=calc();
+    $('batchSummary').textContent=c.copies>1?'Custos do lote de '+c.copies+' peças':'Estimativa para uma unidade';
+    if(!$('calcCopies').validity.valid)$('batchSummary').textContent='Informe uma quantidade inteira de pelo menos 1 peça.';
+    $('saveProduct').disabled=!$('calcCopies').validity.valid;
+    $('readWatts').value=num(data.settings.watts)||'';$('customMarginWrap').classList.toggle('hidden',$('calcMargin').value!=='custom');$('suggestedPrice').textContent=money(c.suggested);const lines=c.filaments.map(item=>[`${esc(item.f.name)} (${item.grams} g)`,item.cost]).concat([['Energia',c.energy],[`Desgaste · ${c.printer.name}`,c.machine],['Mão de obra',c.labor],['Embalagem',c.pack]]);$('costBreakdown').innerHTML=lines.map(x=>`<div class="cost-line"><span>${x[0]}</span><b>${money(x[1])}</b></div>`).join('')+`<div class="cost-line total"><span>Custo total da impressão</span><b>${money(c.total)}</b></div><div class="cost-line"><span>Custo por peça</span><b>${money(c.unitCost)}</b></div><div class="cost-line"><span>Lucro sugerido por peça (${c.pct}%)</span><b>${money(c.suggested-c.unitCost)}</b></div>`;if(!$('salePrice').dataset.touched)$('salePrice').value=c.suggested?c.suggested.toFixed(2):'';updateBatchSale(c)}
   $('calcSettingsBtn').addEventListener('click',()=>$('settingsBtn').click());
   function fillSettings(){const state=$('sState');if(state&&!state.options.length)state.innerHTML=ufs.map(u=>`<option value="${u[0]}">${u[1]} — ${u[3]} (R$ ${num(u[4]).toFixed(2).replace('.',',')}/kWh)</option>`).join('');const s=data.settings;[['sState','state'],['sTariff','tariff'],['sWatts','watts'],['sLaborRate','laborRate'],['sPackPrice','packPrice'],['sPackQty','packQty']].forEach(([id,k])=>$(id).value=s[k]??'');updateRegionInfo()}
   function updateRegionInfo(){const region=ufs.find(u=>u[0]===$('sState').value)||ufs.find(u=>u[0]==='SP');$('sTariff').value=num(region[4]).toFixed(2);document.getElementById('regionInfo').textContent=`${region[1]} — ${region[3]}: R$ ${num(region[4]).toFixed(2).replace('.',',')}/kWh · Bambu Lab A1: 150 W.`}  function renderAll(){renderMetrics();renderHomeStock();renderHomeProducts();renderStock();renderProducts();refreshFilamentSelect();refreshCalc()}
   document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>goto(b.dataset.view)));document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>goto(b.dataset.goto)));
-  ['calcName','calcHours','calcMinutes','calcPrinter','calcLabor','calcPackCount','calcMargin','customMargin'].forEach(id=>$(id).addEventListener('input',refreshCalc));$('calcPrinter').addEventListener('change',refreshCalc);$('addFilamentRow').addEventListener('click',()=>{const box=$('filamentRows');const row=box.querySelector('.filament-entry');const clone=row.cloneNode(true);clone.querySelector('.calc-filament').value='';clone.querySelector('.calc-filament-grams').value='0';box.append(clone);refreshFilamentSelect();refreshCalc()});document.addEventListener('input',e=>{if(e.target.matches('.calc-filament-grams'))refreshCalc()});document.addEventListener('change',e=>{if(e.target.matches('.calc-filament'))refreshCalc()});document.addEventListener('click',e=>{const choice=e.target.closest('[data-filament-choice]');if(choice){const row=choice.closest('.filament-entry');row.querySelector('.calc-filament').value=choice.dataset.filamentChoice;refreshFilamentSelect();refreshCalc();return}const trigger=e.target.closest('.filament-picker-trigger');document.querySelectorAll('.filament-picker-menu').forEach(menu=>{if(!trigger||menu!==trigger.nextElementSibling){menu.hidden=true;menu.previousElementSibling.setAttribute('aria-expanded','false')}});if(trigger){const menu=trigger.nextElementSibling;menu.hidden=!menu.hidden;trigger.setAttribute('aria-expanded',String(!menu.hidden));return}const remove=e.target.closest('.remove-filament-row');if(remove){const box=$('filamentRows');const row=remove.closest('.filament-entry');if(box.querySelectorAll('.filament-entry').length>1)row.remove();else{row.querySelector('.calc-filament').value='';row.querySelector('.calc-filament-grams').value='0'}refreshFilamentSelect();refreshCalc()}});$('settingsBtn').addEventListener('click',()=>{fillSettings();$('settingsDialog').showModal()});$('sState').addEventListener('change',updateRegionInfo);
+  ['calcName','calcHours','calcMinutes','calcPrinter','calcLabor','calcPackCount','calcMargin','customMargin'].forEach(id=>$(id).addEventListener('input',refreshCalc));$('calcPrinter').addEventListener('change',refreshCalc);$('addFilamentRow').addEventListener('click',()=>{const box=$('filamentRows');const row=box.querySelector('.filament-entry');const clone=row.cloneNode(true);clone.querySelector('.calc-filament').value='';clone.querySelector('.calc-filament-grams').value='0';box.append(clone);refreshFilamentSelect();refreshCalc()});document.addEventListener('input',e=>{if(e.target.matches('.calc-filament-grams'))refreshCalc()});document.addEventListener('change',e=>{if(e.target.matches('.calc-filament'))refreshCalc()});document.addEventListener('click',e=>{const choice=e.target.closest('[data-filament-choice]');if(choice){
+      const picker=choice.closest('.filament-picker');
+      const select=picker.querySelector('select');
+      select.value=choice.dataset.filamentChoice;
+      if(picker.closest('#mwRows')){
+        const trigger=picker.querySelector('.filament-picker-trigger');
+        trigger.querySelector('.filament-picker-label').textContent=choice.querySelector('span:nth-child(2)').textContent;
+        trigger.querySelector('.calc-color-dot').style.background=choice.querySelector('.calc-color-dot').style.background;
+        picker.querySelectorAll('[data-filament-choice]').forEach(item=>item.setAttribute('aria-selected',String(item===choice)));
+        trigger.nextElementSibling.hidden=true;
+        trigger.setAttribute('aria-expanded','false');
+        trigger.focus();
+      }else{refreshFilamentSelect();refreshCalc()}
+      return;
+    }const trigger=e.target.closest('.filament-picker-trigger');document.querySelectorAll('.filament-picker-menu').forEach(menu=>{if(!trigger||menu!==trigger.nextElementSibling){menu.hidden=true;menu.previousElementSibling.setAttribute('aria-expanded','false')}});if(trigger){const menu=trigger.nextElementSibling;menu.hidden=!menu.hidden;trigger.setAttribute('aria-expanded',String(!menu.hidden));return}const remove=e.target.closest('.remove-filament-row');if(remove){const box=$('filamentRows');const row=remove.closest('.filament-entry');if(box.querySelectorAll('.filament-entry').length>1)row.remove();else{row.querySelector('.calc-filament').value='';row.querySelector('.calc-filament-grams').value='0'}refreshFilamentSelect();refreshCalc()}});$('settingsBtn').addEventListener('click',()=>{fillSettings();$('settingsDialog').showModal()});$('sState').addEventListener('change',updateRegionInfo);
   $('settingsForm').addEventListener('submit',e=>{e.preventDefault();const keys=['state','tariff','watts','laborRate','packPrice','packQty'];const ids=['sState','sTariff','sWatts','sLaborRate','sPackPrice','sPackQty'];keys.forEach((k,i)=>data.settings[k]=i===0?$(ids[i]).value:num($(ids[i]).value));persist();$('settingsDialog').close();toast('Configurações salvas neste navegador')});
   function openFilament(f){$('filamentForm').reset();$('filamentId').value=f?.id||'';$('filamentDialogTitle').textContent=f?'Editar filamento':'Adicionar filamento';$('fName').value=f?.name||'';$('fBrand').value=f?.brand||'';$('fColor').value=f?.color||'#6d8c72';$('fWeight').value=f?.weight||1000;$('fStock').value=f?.stock??(f?.weight||1000);$('fCost').value=f?.price??'';$('fAlert').value=f?.alert??200;$('filamentDialog').showModal()}
   $('stockGroupByBrand').addEventListener('change',renderStock);$('stockSortCost').addEventListener('change',renderStock);$('addFilamentBtn').addEventListener('click',()=>openFilament());$('filamentForm').addEventListener('submit',e=>{e.preventDefault();const id=$('filamentId').value||crypto.randomUUID();const old=data.filaments.find(f=>f.id===id);const f={id,name:$('fName').value.trim(),brand:$('fBrand').value.trim(),color:$('fColor').value,weight:num($('fWeight').value),stock:num($('fStock').value),price:num($('fCost').value),alert:num($('fAlert').value)};if(old)data.filaments=data.filaments.map(x=>x.id===id?f:x);else data.filaments.unshift(f);persist();$('filamentDialog').close();toast(old?'Filamento atualizado':'Filamento adicionado')});
-  $('saveProduct').addEventListener('click',()=>{const c=calc();if(!$('calcName').value.trim()){toast('Dê um nome para o produto');$('calcName').focus();return}if(!c.filaments.length){toast('Adicione e selecione ao menos um filamento');return}if(!c.total){toast('Informe seus custos em Configurações para calcular o preço');return}const typed=num($('salePrice').value);const p={id:crypto.randomUUID(),name:$('calcName').value.trim(),filamentName:c.filaments.map(item=>item.f.name).join(', '),printer:c.printer.name,printerPrice:c.printer.price,machineLife:10000,filaments:c.filaments.map(item=>({name:item.f.name,color:item.f.color,grams:item.grams,cost:item.cost})),grams:c.grams,hours:c.hours,laborMins:c.laborMins,packs:c.packs,filamentCost:c.film,energyCost:c.energy,machineCost:c.machine,laborCost:c.labor,packCost:c.pack,cost:c.total,margin:c.pct,price:typed||c.suggested,createdAt:Date.now()};data.products.unshift(p);persist();toast('Produto salvo no seu catálogo');goto('products')});
+  $('saveProduct').addEventListener('click',()=>{const c=calc();if(!$('calcName').value.trim()){toast('Dê um nome para o produto');$('calcName').focus();return}if(!c.filaments.length){toast('Adicione e selecione ao menos um filamento');return}if(!c.total){toast('Informe seus custos em Configurações para calcular o preço');return}if(!$('calcCopies').reportValidity()||!$('salePrice').reportValidity())return;const n=c.copies;const p={id:crypto.randomUUID(),name:$('calcName').value.trim(),filamentName:c.filaments.map(item=>item.f.name).join(', '),printer:c.printer.name,printerPrice:c.printer.price,machineLife:10000,filaments:c.filaments.map(item=>({name:item.f.name,color:item.f.color,grams:item.grams/n,cost:item.cost/n})),copies:n,batchCost:c.total,batchPrice:unitPrice(c)*n,grams:c.grams/n,hours:c.hours/n,laborMins:c.laborMins/n,packs:c.packs,filamentCost:c.film/n,energyCost:c.energy/n,machineCost:c.machine/n,laborCost:c.labor/n,packCost:c.pack/n,cost:c.unitCost,margin:c.pct,price:unitPrice(c),createdAt:Date.now()};data.products.unshift(p);persist();toast('Produto salvo no seu catálogo');goto('products')});
   document.addEventListener('click',e=>{const edit=e.target.closest('[data-edit-filament]');if(edit){openFilament(data.filaments.find(f=>f.id===edit.dataset.editFilament));return}const df=e.target.closest('[data-delete-filament]');if(df){const f=data.filaments.find(x=>x.id===df.dataset.deleteFilament);if(confirm(`Excluir o filamento “${f?.name}” do estoque?`)){data.filaments=data.filaments.filter(x=>x.id!==df.dataset.deleteFilament);persist();toast('Filamento excluído')}return}const dp=e.target.closest('[data-delete-product]');if(dp&&confirm('Excluir este produto salvo?')){if(currentUser&&supabaseClient){supabaseClient.from('catalog_products').delete().eq('product_id',dp.dataset.deleteProduct).eq('owner_id',currentUser.id).then(async({error})=>{if(error){toast('Nao foi possivel remover do catalogo');return}publishedProductIds.delete(dp.dataset.deleteProduct);const image=publishedProductImages.get(dp.dataset.deleteProduct);publishedProductImages.delete(dp.dataset.deleteProduct);if(image)await removeCatalogImageFile(image)});publishedProductIds.delete(dp.dataset.deleteProduct)}data.products=data.products.filter(x=>x.id!==dp.dataset.deleteProduct);persist();toast('Produto excluído')}});
   document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>$(b.dataset.close).close()));
   document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('dialog[open]').forEach(d=>d.close())});
@@ -314,6 +373,112 @@
   $('profileForm').addEventListener('submit',async e=>{e.preventDefault();if(isAdminUser()){toast('O perfil administrador está protegido');return}const name=$('profileNameInput').value.trim();if(name.length<2){$('profileNameInput').setCustomValidity('Informe pelo menos dois caracteres.');$('profileNameInput').reportValidity();$('profileNameInput').setCustomValidity('');return}const button=e.submitter;button.disabled=true;const {data:result,error}=await supabaseClient.auth.updateUser({data:{full_name:name}});button.disabled=false;if(error){toast('Não foi possível salvar o perfil');return}currentUser=result.user;refreshProfile(currentUser);$('profileDialog').close();toast('Perfil atualizado')});
   $('signOutBtn').addEventListener('click',async()=>{if(supabaseClient)await supabaseClient.auth.signOut();currentUser=null;data=structuredClone(defaults);showAuth()});
   if(window.SUPABASE_CONFIG?.url&&window.SUPABASE_CONFIG?.anonKey&&window.supabase?.createClient){supabaseClient=window.supabase.createClient(window.SUPABASE_CONFIG.url,window.SUPABASE_CONFIG.anonKey);document.querySelector('.app').classList.add('hidden');$('authScreen').classList.remove('hidden');supabaseClient.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'&&session&&!currentUser)loadCloudData(session.user);if(event==='SIGNED_OUT'){currentUser=null;showAuth()}});supabaseClient.auth.getSession().then(({data:result})=>{if(result.session)loadCloudData(result.session.user);else showAuth()})}else{showApp(null)}
+  const mwForm=$('mwForm'), mwProfile=$('mwProfile'), mwStatus=$('mwStatus');
+  let mwProject, mwMinutes;
+  $('mwUrl').oninput=()=>{
+    $('mwPreview').hidden=true;
+    mwStatus.textContent='';
+    mwProject=null;
+  };
+  mwForm.onsubmit=async event=>{
+    event.preventDefault();
+    $('mwPreview').hidden=true;
+    const url=new URL($('mwUrl').value);
+    const id=url.pathname.match(/^\/(?:[\w-]+\/)?models\/(\d{1,15})(?:-|\/|$)/)?.[1];
+    if(url.protocol!=='https:' || !['makerworld.com','www.makerworld.com'].includes(url.hostname) || !id){
+      mwStatus.textContent='Cole o link completo do modelo no MakerWorld.';
+      return;
+    }
+    if(!currentUser || !supabaseClient){mwStatus.textContent='Entre na oficina para importar.';return}
+    const profileId=url.hash.match(/^#profileId-(\d+)/)?.[1] || url.searchParams.get('profileId');
+    $('mwUrl').readOnly=true;
+    $('mwSearch').disabled=true;
+    mwStatus.textContent='Consultando o projeto…';
+    try{
+      const {data:project,error}=await supabaseClient.functions.invoke('makerworld',{body:{id}});
+      if(error){
+        const body=await error.context?.json?.().catch(()=>null);
+        mwStatus.textContent=body?.error || 'Não foi possível consultar o projeto. Verifique a conexão e a configuração da importação.';
+        return;
+      }
+      if(!project?.profiles?.length){mwStatus.textContent='Nenhum perfil disponível para este projeto.';return}
+      mwProject=project;
+      mwProfile.replaceChildren(new Option('Selecione o perfil',''));
+      project.profiles.forEach((p,i)=>mwProfile.add(new Option(p.title || 'Perfil '+(i+1),String(i))));
+      const index=profileId ? project.profiles.findIndex(p=>[p.id,p.profile_id].some(v=>String(v)===profileId)) : project.profiles.length===1 ? 0 : -1;
+      mwStatus.textContent=project.title+(profileId && index<0?' — Perfil do link não encontrado. Escolha outro perfil.':'');
+      mwProfile.selectedIndex=index+1;
+      $('mwPreview').hidden=false;
+      previewMakerWorld();
+    }catch{mwStatus.textContent='Não foi possível ler o projeto.'}
+    finally{$('mwUrl').readOnly=false;$('mwSearch').disabled=false}
+  };
+  mwProfile.onchange=previewMakerWorld;
+  function previewMakerWorld(){
+    const box=$('mwRows'), info=$('mwInfo'), p=mwProject.profiles[mwProfile.value];
+    box.replaceChildren();
+    info.textContent='';
+    $('mwApply').disabled=true;
+    if(!p)return;
+    const plates=p.plates || [];
+    const materials=p.filaments?.length ? p.filaments :
+      plates.every(plate=>plate.filaments?.length) ? plates.flatMap(plate=>plate.filaments) : [];
+    mwMinutes=Math.ceil(Number(p.print_seconds)/60);
+    if(!Number.isFinite(mwMinutes)||mwMinutes<=0||!materials.length||materials.some(f=>!(Number(f.grams)>0))){
+      info.textContent='Perfil sem tempo ou consumo detalhado por cor. Escolha outro perfil ou preencha a calculadora manualmente.';
+      return;
+    }
+    const total=materials.reduce((sum,f)=>sum+Number(f.grams),0);
+    info.textContent=Math.floor(mwMinutes/60)+' h '+mwMinutes%60+' min · '+Number(total.toFixed(2))+' g nos filamentos'+(plates.length?' · '+plates.length+' placa(s)':'');
+    if(p.weight_grams && Math.abs(total-p.weight_grams)>0.01)info.textContent+=' · Confira a diferença com o total do perfil de '+p.weight_grams+' g.';
+    if(!data.filaments.length){info.textContent+=' Cadastre seus filamentos antes de importar.';return}
+    materials.forEach((f,i)=>{
+      const label=document.createElement('div');
+      label.className='field';
+      label.innerHTML=filamentPicker({id:''},true);
+      const select=label.querySelector('select');
+      const caption=document.createElement('span'), dot=document.createElement('span');
+      dot.className='calc-color-dot';
+      if(/^#[a-f\d]{6}$/i.test(f.color))dot.style.backgroundColor=f.color;
+      caption.append(dot,' '+(f.type||'Filamento')+' '+(f.color||'Cor '+(i+1))+' · '+Number(f.grams)+' g');
+      select.dataset.grams=Number(f.grams);
+      label.prepend(caption);
+      label.querySelector('button').setAttribute('aria-description',caption.textContent);
+      box.append(label);
+    });
+    $('mwApply').disabled=false;
+  }
+  $('mwApply').onclick=()=>{
+    if(!mwForm.reportValidity())return;
+    const rows=[...$('mwRows').querySelectorAll('select')];
+    const missing=rows.find(row=>!row.value);
+    if(missing){
+      const trigger=missing.nextElementSibling;
+      trigger.focus();
+      toast('Escolha um rolo do estoque para cada cor antes de aplicar.');
+      return;
+    }
+    if(!rows.length || rows.some(row=>!data.filaments.some(f=>f.id===row.value))){
+      previewMakerWorld();return;
+    }
+    $('calcName').value=mwProject.title;
+    $('calcCopies').value=1;
+    $('salePrice').dataset.touched='';
+    $('calcHours').value=Math.floor(mwMinutes/60);
+    $('calcMinutes').value=mwMinutes%60;
+    const box=$('filamentRows'), template=box.querySelector('.filament-entry');
+    box.replaceChildren(...rows.map(row=>{
+      const clone=template.cloneNode(true);
+      clone.querySelector('.calc-filament').value=row.value;
+      clone.querySelector('.calc-filament-grams').value=row.dataset.grams;
+      return clone;
+    }));
+    refreshFilamentSelect();
+    refreshCalc();
+    mwForm.closest('details').open=false;
+    $('calcName').focus();
+    toast('Projeto aplicado. Confira a impressora selecionada.');
+  };
   fillSettings();renderAll();
 })();
 </script>

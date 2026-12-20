@@ -3,8 +3,14 @@
 Deno.serve(async (request) => {
   const allowedOrigins = (Deno.env.get("SITE_ORIGINS") ?? "")
     .split(",")
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/$/, ""))
     .filter(Boolean);
+  for (const [a, b] of [
+    ["https://gatoatomico.online", "https://www.gatoatomico.online"],
+    ["http://localhost:8080", "http://127.0.0.1:8080"],
+  ]) {
+    if (allowedOrigins.includes(a) || allowedOrigins.includes(b)) allowedOrigins.push(a, b);
+  }
   const origin = request.headers.get("Origin") ?? "";
 
   if (!allowedOrigins.includes(origin)) {

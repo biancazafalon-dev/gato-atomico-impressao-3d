@@ -39,11 +39,11 @@ Esta aplicação usa uma página HTML estática e um registro JSON por usuário 
 
 ## Catálogo público e pedidos de orçamento
 
-O arquivo `catalogo.html` é uma página aberta, sem login para consumidores. Na área **Produtos** da oficina, use **Publicar** para escolher quais itens entram no catálogo; a tabela pública recebe somente nome, impressora e materiais/cores. Custos internos, margem e lucro permanecem em `app_data` e não são enviados à tabela pública. Para retirar um item, clique **Publicado**.
+A página inicial (`index.html`) e o atalho `catalogo.html` são páginas abertas, sem login para consumidores. O login e a área de gestão ficam em `oficina.html`. Na área **Produtos** da oficina, use **Publicar** para escolher quais itens entram no catálogo; a tabela pública recebe somente nome, impressora e materiais/cores. Custos internos, margem e lucro permanecem em `app_data` e não são enviados à tabela pública. Para retirar um item, clique **Publicado**.
 
 ### Preparar a tabela pública
 
-No SQL Editor do Supabase, execute `supabase-catalog-schema.sql`. As políticas deixam visitantes lerem somente itens publicados e permitem que a conta autenticada publique ou remova apenas os próprios produtos.
+No SQL Editor do Supabase, execute `supabase-catalog-schema.sql` (execute novamente se já tiver rodado a versão anterior, para atualizar as políticas de leitura pública). O script cria o bucket público `catalog-product-images`, com uploads restritos à conta da loja. As políticas deixam visitantes lerem somente itens publicados e permitem que a conta autenticada publique ou remova apenas os próprios produtos e fotos.
 
 ### Configurar o e-mail dos pedidos
 

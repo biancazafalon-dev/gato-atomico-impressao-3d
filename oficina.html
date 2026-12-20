@@ -67,6 +67,28 @@
   #mwRows .field{min-width:0}
   #mwRows .filament-picker-option span:nth-child(2){overflow-wrap:anywhere}
   .workshop-guide{margin-top:18px}
+  .grid-two>*{min-width:0}
+  @media(max-width:720px){
+    #homeStock table{min-width:0;width:100%}
+    #homeStock :is(th,td){white-space:normal;padding:9px 3px;font-size:11px}
+    #homeStock th{font-size:9px;letter-spacing:0}
+    #homeStock .filament-name{white-space:normal;overflow-wrap:anywhere}
+    #homeStock .swatch{flex-shrink:0}
+    #homeStock .icon-action{width:32px;height:40px}
+    .cost-card{position:relative;top:auto;order:0}
+    .topbar{padding:7px 10px;gap:6px;position:relative}
+    .topbar .brand{flex:0 0 auto}
+    .topbar .brand .brand-mark{width:36px;height:36px;flex-basis:36px}
+    .topbar .toolbar{gap:5px;padding:0;align-items:center}
+    .topbar .toolbar button{min-height:40px;padding:5px 9px;font-size:12px}
+    .topbar .toolbar .profile-chip{padding:3px}
+    .topbar .nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:0}
+    .topbar .nav button,.topbar .nav .catalog-link{display:grid;place-items:center;padding:6px 1px;font-size:12px;min-height:40px;text-align:center;white-space:normal}
+    .topbar .nav .catalog-link{margin:0}
+    .field input,.field select,.price-box input,.filament-entry .input-affix input{font-size:16px}
+    .filament-picker-trigger,.filament-picker-option{min-height:44px}
+  }
+  @media(max-width:480px){.topbar .brand>span,.topbar .profile-name,.topbar .admin-tag{display:none}}
   .topbar .nav{min-width:0;overflow-x:auto;white-space:nowrap}
   .topbar .nav>*{flex:none}
   @media(min-width:721px) and (max-width:1640px){

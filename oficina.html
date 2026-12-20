@@ -71,6 +71,14 @@
   .workshop-guide summary::-webkit-details-marker{display:none}
   .workshop-guide summary::after{content:"";width:7px;height:7px;border:solid #983c16;border-width:0 2px 2px 0;transform:rotate(45deg);margin-right:4px}
   .workshop-guide[open] summary::after{transform:rotate(225deg)}
+  .makerworld-import{--button-radius:var(--radius);border-radius:var(--button-radius);border-color:#e6ab00}
+  .makerworld-import:not([open]){overflow:hidden}
+  .makerworld-import summary{background:#ffd000;color:#321711;border-radius:calc(var(--button-radius) - 1px)}
+  @media(max-width:720px){.makerworld-import{--button-radius:14px}}
+  .makerworld-import summary::after{border-color:currentColor}
+  .makerworld-import summary:hover{background:#ffbf00}
+  .makerworld-import summary:focus-visible{outline:3px solid #542017;outline-offset:-3px}
+  .makerworld-import[open] summary{border-bottom-left-radius:0;border-bottom-right-radius:0}
   .workshop-guide ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;padding:0 6px 14px;margin:0}
   .workshop-guide li+li{border-left:1px solid var(--line)}
   .guide-link{display:grid;grid-template-columns:auto 1fr;align-items:start;align-content:start;gap:4px 10px;width:100%;height:100%;padding:8px 14px;text-align:left;cursor:pointer;background:transparent;border:0;border-radius:12px;color:var(--ink)}
@@ -143,7 +151,7 @@
           Se usar embalagens, preencha também o <strong>preço do pacote</strong> e a <strong>quantidade de unidades por pacote</strong> para incluir esse custo por peça.</p>
         <button class="btn" type="button" id="calcSettingsBtn" aria-haspopup="dialog">⚙ Abrir configurações</button>
       </aside>
-      <details class="card workshop-guide" style="margin:0 0 17px">
+      <details class="card workshop-guide makerworld-import" style="margin:0 0 17px">
         <summary>Importar pelo MakerWorld</summary>
         <form id="mwForm" class="card-pad">
           <div class="field"><label for="mwUrl">Link do projeto</label>

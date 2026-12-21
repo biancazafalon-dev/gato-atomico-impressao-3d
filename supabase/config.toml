@@ -4,3 +4,7 @@ verify_jwt = false
 [functions.makerworld]
 # The function validates the access token with auth.getUser before calling API.SH.
 verify_jwt = false
+
+[functions.report-problem]
+# Validate the user with auth.getUser inside the function.
+verify_jwt = false

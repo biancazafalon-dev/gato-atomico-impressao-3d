@@ -408,6 +408,7 @@
 <dialog class="modal" id="profileDialog"><form class="modal-inner" id="profileForm"><div class="modal-head"><h2>Meu perfil</h2><button class="close" type="button" data-close="profileDialog" aria-label="Fechar">×</button></div><div class="field"><label for="profileNameInput">Nome</label><input id="profileNameInput" type="text" autocomplete="name" minlength="2" maxlength="60" required></div><div class="profile-note">Seu avatar é gerado automaticamente com as iniciais do nome. Ele não pode ser alterado separadamente.</div><div class="modal-actions"><button class="btn ghost" type="button" data-close="profileDialog">Cancelar</button><button class="btn" type="submit">Salvar perfil</button></div></form></dialog>
 <input id="importFile" type="file" accept="application/json,.json" class="hidden">
 <div class="toast" id="toast" role="status"></div>
+<script src="vendor/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script>
@@ -571,6 +572,99 @@
   });
   renderPrinters();
   const mwForm=$('mwForm'), mwProfile=$('mwProfile'), mwStatus=$('mwStatus');
+  const pdfButton=document.createElement('button');
+  pdfButton.type='button';
+  pdfButton.className='btn secondary save-product';
+  pdfButton.textContent='Gerar orçamento em PDF';
+  $('saveProduct').after(pdfButton);
+  const quoteDialog=document.createElement('dialog');
+  quoteDialog.className='modal';
+  quoteDialog.innerHTML=`<form class="modal-inner"><div class="modal-head"><h2>Orçamento em PDF</h2><button type="button" class="close" aria-label="Fechar">×</button></div>
+    <p class="quote-summary"></p><div class="form-grid">
+    <label class="field">Nome do cliente<input name="client" required maxlength="120"></label>
+    <label class="field">Nome da loja (opcional)<input name="store" maxlength="120"></label>
+    <label class="field full">Descrição e personalização<textarea name="description"></textarea></label>
+    <label class="field">Validade<input type="date" name="validity"></label>
+    <label class="field">Prazo de produção<input name="deadline"></label>
+    <label class="field full">Condições de pagamento<input name="payment"></label>
+    <label class="field full">Observações<textarea name="notes"></textarea></label></div>
+    <div class="modal-actions"><button class="btn" type="submit">Baixar PDF</button></div></form>`;
+  document.body.append(quoteDialog);
+  const quoteForm=quoteDialog.querySelector('form');
+  quoteDialog.querySelector('.close').onclick=()=>quoteDialog.close();
+  pdfButton.onclick=()=>{
+    if(!['calcCopies','calcFailure','salePrice'].every(id=>$(id).reportValidity()))return;
+    const calculation=calc();
+    const price=unitPrice(calculation);
+    if(!$('calcName').value.trim()||price<=0){toast('Informe o nome e o preço de venda da peça.');return}
+    quoteForm.reset();
+    quoteForm.elements.store.value=data.settings.quoteStore||'';
+    quoteDialog.querySelector('.quote-summary').textContent=$('calcName').value+' · '+calculation.copies+' × '+money(price)+' = '+money(calculation.copies*price);
+    quoteDialog.showModal();
+  };
+  quoteForm.onsubmit=async event=>{
+    event.preventDefault();
+    const button=quoteForm.querySelector('button[type=submit]');
+    const values=Object.fromEntries(new FormData(quoteForm));
+    const calculation=calc(), price=unitPrice(calculation);
+    const reference=crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8,'0').toUpperCase();
+    const terms=[['Validade',values.validity.split('-').reverse().join('/')],['Prazo de produção',values.deadline],['Pagamento',values.payment],['Observações',values.notes]];
+    button.disabled=true;
+    try {
+      const pdf=new window.jspdf.jsPDF({format:'a4',compress:true});
+      const logo=document.querySelector('.auth-card img');
+      await logo.decode();
+      const canvas=document.createElement('canvas');
+      canvas.width=canvas.height=360;
+      canvas.getContext('2d').drawImage(logo,0,0,360,360);
+      let y=0;
+      function startPage(){
+        pdf.setFillColor('#261811').rect(15,15,180,34,'F');
+        pdf.setFillColor('#ffcc00').rect(15,49,180,1,'F');
+        pdf.addImage(canvas,'PNG',20,17,30,30,'logo');
+        pdf.setTextColor('#ffffff').setFont('helvetica','bold').setFontSize(20).text('Orçamento',56,31);
+        pdf.setFontSize(11).text('Nº '+reference+'   |   '+new Date().toLocaleDateString('pt-BR'),56,41);
+        y=63;
+      }
+      function reserve(height){
+        if(y+height>278){pdf.addPage();startPage()}
+      }
+      function paragraph(label,value){
+        if(!value.trim())return;
+        reserve(16);
+        pdf.setTextColor('#894019').setFont('helvetica','bold').setFontSize(11).text(label,16,y);
+        y+=7;
+        pdf.setFont('helvetica','normal').setFontSize(12);
+        for(const line of pdf.splitTextToSize(value.trim(),176)){
+          reserve(6);
+          pdf.setTextColor('#261811').setFont('helvetica','normal').setFontSize(12).text(line,16,y);
+          y+=6;
+        }
+        y+=5;
+      }
+      startPage();
+      paragraph('Cliente',values.client);
+      paragraph('Produto',$('calcName').value);
+      paragraph('Descrição',values.description);
+      reserve(33);
+      pdf.text(calculation.copies+' un. × '+money(price),16,y);
+      pdf.setFillColor('#ffcc00').roundedRect(15,y+5,180,18,3,3,'F');
+      pdf.setFont('helvetica','bold').setFontSize(16).text('Total',20,y+17);
+      pdf.text(money(calculation.copies*price),190,y+17,{align:'right'});
+      y+=34;
+      for(const [label,value] of terms)paragraph(label,value);
+      reserve(35);
+      pdf.setDrawColor('#cfbfae').line(15,y,195,y);
+      y+=9;
+      paragraph('Responsável',[profileDisplayName(),values.store.trim()].filter(Boolean).join(' · '));
+      pdf.save('Orcamento-'+reference+'.pdf');
+      quoteDialog.close();
+      if(values.store!==(data.settings.quoteStore||'')){data.settings.quoteStore=values.store;persist()}
+    }catch(error){
+      console.error('Falha ao gerar PDF',error);
+      quoteDialog.querySelector('.quote-summary').textContent='Falha ao gerar o PDF. Atualize a página e tente novamente.';
+    }finally{button.disabled=false}
+  };
   let mwProject, mwMinutes;
   $('mwUrl').oninput=()=>{
     $('mwPreview').hidden=true;

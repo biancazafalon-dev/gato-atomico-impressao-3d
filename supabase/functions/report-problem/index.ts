@@ -5,7 +5,7 @@ function escapeHtml(value: string) {
     .replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 }
 
-function reportHtml(email: string, origin: string, message: string) {
+function reportHtml(email: string, origin: string, message: string, title: string) {
   const address = escapeHtml(email);
   const page = escapeHtml(origin + "/oficina.html");
   const reply = escapeHtml("mailto:" + encodeURIComponent(email).replace("%40", "@") +
@@ -23,7 +23,7 @@ function reportHtml(email: string, origin: string, message: string) {
             <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
               <tr><td width="82"><img width="70" height="70" alt="Oficina" style="display:block;color:white" src="https://www.gatoatomico.online/oficina-do-maker-logo.png"></td>
               <td><div style="${label};color:#ffcc00">OFICINA DO MAKER</div>
-                <h1 style="font-size:22px;line-height:1.2;color:#fff;margin:6px 0 0">Problema na calculadora</h1>
+                <h1 style="font-size:22px;line-height:1.2;color:#fff;margin:6px 0 0">${title}</h1>
               </td></tr>
             </table>
           </td></tr>
@@ -67,6 +67,7 @@ Deno.serve(async (request) => {
   const {data:{user}} = await client.auth.getUser(token);
   if (!user?.email_confirmed_at || !user.email) return reply(401,"Entre novamente com uma conta confirmada.");
   const body = await request.json().catch(()=>null);
+  const title = body?.source === "settings" ? "Problema na Oficina" : "Problema na calculadora";
   const message = typeof body?.message === "string" ? body.message.trim() : "";
   if (!message || message.length > 3000) return reply(400,"Descreva o problema em até 3.000 caracteres.");
   const key = Deno.env.get("RESEND_API_KEY");
@@ -84,8 +85,8 @@ Deno.serve(async (request) => {
       },
       body:JSON.stringify({
         from, to:["beancamacedo@gmail.com"], reply_to:user.email,
-        subject:"Oficina do Maker — Problema na calculadora",
-        html:reportHtml(user.email, origin, message),
+        subject:"Oficina do Maker — " + title,
+        html:reportHtml(user.email, origin, message, title),
         text:`Conta: ${user.email}\nPágina: ${origin}/oficina.html\n\n${message}`,
       }),
       signal:AbortSignal.timeout(15000),
